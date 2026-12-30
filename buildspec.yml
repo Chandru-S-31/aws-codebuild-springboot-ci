@@ -1,0 +1,23 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      java: corretto11
+
+  pre_build:
+    commands:
+      - echo "Starting Spring Boot build..."
+
+  build:
+    commands:
+      - echo "Building application with Maven"
+      - mvn clean package
+
+  post_build:
+    commands:
+      - echo "Build completed successfully"
+
+artifacts:
+  files:
+    - target/spring-boot-web.jar
