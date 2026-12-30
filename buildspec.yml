@@ -1,5 +1,10 @@
 version: 0.2
 
+env:
+  parameter-store:
+    DOCKERHUB_USERNAME: "/springboot-ci/dockerhub/username"
+    DOCKERHUB_TOKEN: "/springboot-ci/dockerhub/token"
+
 phases:
   install:
     runtime-versions:
@@ -7,17 +12,20 @@ phases:
 
   pre_build:
     commands:
-      - echo "Starting Spring Boot build..."
+      - echo "Logging in to Docker Hub..."
+      - echo "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
 
   build:
     commands:
-      - echo "Building application with Maven"
+      - echo "Building Spring Boot application..."
       - mvn clean package
+      - echo "Building Docker image..."
+      - docker build -t "$DOCKERHUB_USERNAME/springboot-ci:latest" .
+      - docker build -t "$DOCKERHUB_USERNAME/springboot-ci:build-$CODEBUILD_BUILD_NUMBER" .
 
   post_build:
     commands:
-      - echo "Build completed successfully"
-
-artifacts:
-  files:
-    - target/spring-boot-web.jar
+      - echo "Pushing Docker images..."
+      - docker push "$DOCKERHUB_USERNAME/springboot-ci:latest"
+      - docker push "$DOCKERHUB_USERNAME/springboot-ci:build-$CODEBUILD_BUILD_NUMBER"
+      - echo "Docker image pushed successfully!"
